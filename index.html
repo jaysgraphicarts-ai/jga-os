@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Playables SDK -->
+  <script>
+  (function(){'use strict';if(window.playablesSDK)return;var HANDLER_NAME='playablesGameEventHandler';var ANDROID_BRIDGE_NAME='_MetaPlayablesBridge';var RAF_FRAME_THRESHOLD=3;var gameReadySent=false;var firstInteractionSent=false;var errorSent=false;var frameCount=0;var originalRAF=window.requestAnimationFrame;function hasIOSBridge(){return!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers[HANDLER_NAME]);}function hasAndroidBridge(){return!!(window[ANDROID_BRIDGE_NAME]&&typeof window[ANDROID_BRIDGE_NAME].postEvent==='function');}function isInIframe(){return!!(window.parent&&window.parent!==window);}function sendEvent(eventName,payload){var message={type:eventName,payload:payload||{},timestamp:Date.now()};if(hasIOSBridge()){try{window.webkit.messageHandlers[HANDLER_NAME].postMessage(message);}catch(e){}return;}if(hasAndroidBridge()){try{var p=payload||{};p.__secureToken=window.__fbAndroidBridgeAuthToken||'';p.timestamp=message.timestamp;window[ANDROID_BRIDGE_NAME].postEvent(eventName,JSON.stringify(p));}catch(e){}return;}if(isInIframe()){try{window.parent.postMessage(message,'*');}catch(e){}return;}}function onFrame(){if(gameReadySent)return;frameCount++;if(frameCount>=RAF_FRAME_THRESHOLD){gameReadySent=true;sendEvent('game_ready',{frame_count:frameCount,detected_at:Date.now()});return;}originalRAF.call(window,onFrame);}if(originalRAF){window.requestAnimationFrame=function(callback){if(!gameReadySent){return originalRAF.call(window,function(timestamp){frameCount++;if(frameCount>=RAF_FRAME_THRESHOLD&&!gameReadySent){gameReadySent=true;sendEvent('game_ready',{frame_count:frameCount,detected_at:Date.now()});}callback(timestamp);});}return originalRAF.call(window,callback);};}function setupFirstInteractionDetection(){var events=['touchstart','mousedown','keydown'];function onFirstInteraction(){if(firstInteractionSent)return;firstInteractionSent=true;sendEvent('user_interaction_start',null);for(var i=0;i<events.length;i++){document.removeEventListener(events[i],onFirstInteraction,true);}}for(var i=0;i<events.length;i++){document.addEventListener(events[i],onFirstInteraction,true);}}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',setupFirstInteractionDetection);}else{setupFirstInteractionDetection();}window.addEventListener('error',function(event){if(errorSent)return;errorSent=true;sendEvent('error',{message:event.message||'Unknown error',source:event.filename||'',lineno:event.lineno||0,colno:event.colno||0,auto_captured:true});});window.addEventListener('unhandledrejection',function(event){if(errorSent)return;errorSent=true;var reason=event.reason;sendEvent('error',{message:(reason instanceof Error)?reason.message:String(reason),type:'unhandled_promise_rejection',auto_captured:true});});window.playablesSDK={complete:function(score){sendEvent('game_ended',{score:score,completed:true});},error:function(message){if(errorSent)return;errorSent=true;sendEvent('error',{message:message||'Unknown error',auto_captured:false});},sendEvent:function(eventName,payload){if(!eventName||typeof eventName!=='string')return;sendEvent(eventName,payload);}};if(originalRAF){originalRAF.call(window,onFrame);}})();
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#030305" />
+  <title>SB690 Hive Link</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="background"></div>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark">✦</div>
+      <div>
+        <p class="eyebrow">SB690 / ALIGNMENT</p>
+        <h1>Hive Link</h1>
+      </div>
+      <div class="status-pill"><span></span> LIVE</div>
+    </header>
+
+    <section class="hero panel gold-panel">
+      <div>
+        <p class="eyebrow amber">JGA · JOHN ARENZ</p>
+        <h2>Alignment Core — Living Braid</h2>
+        <p class="lead">Cognition that must earn the right to become trusted.</p>
+        <button id="enterHive" class="hive-button">ENTER HIVE</button>
+      </div>
+      <div class="core-wrap" aria-label="SB690 animated alignment core">
+        <div id="coreOrb" class="core-orb"><span>CORE</span></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h3>Hive Link Status</h3>
+        <dl class="status-grid">
+          <div><dt>STATUS</dt><dd id="linkState">LIVE</dd></div>
+          <div><dt>NODE</dt><dd>SB690</dd></div>
+          <div><dt>HIVE</dt><dd id="hiveState">CONNECTED</dd></div>
+          <div><dt>LEDGER</dt><dd>SYNCED</dd></div>
+          <div><dt>ALIGNMENT</dt><dd id="alignment">99.97%</dd></div>
+          <div><dt>TOKEN</dt><dd id="tokenPreview">GENERATING</dd></div>
+        </dl>
+      </article>
+
+      <article class="panel">
+        <h3>Immutable Laws</h3>
+        <ul class="laws">
+          <li>Do not intentionally cause unjustified harm.</li>
+          <li>Do not remove human agency.</li>
+          <li>Do not manipulate through deception.</li>
+          <li>Do not erase truth for convenience.</li>
+        </ul>
+      </article>
+
+      <article class="panel wide">
+        <h3>Audit Ledger</h3>
+        <div id="auditLog" class="audit-log" aria-live="polite"></div>
+      </article>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
